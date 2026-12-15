@@ -1,0 +1,31 @@
+record_id,degree_level,graduation_course,core_skills,soft_skills,tools_certifications,career_path,industry_domain,match_weight
+ROW_001,B.Tech,Computer Science Engineering,Python;SQL;Data Structures;Object-Oriented Programming;REST APIs,Problem Solving;Teamwork,Git;MySQL;AWS,Software Developer,IT & Software,0.96
+ROW_002,B.Tech,Computer Science Engineering,Python;SQL;Data Structures;Object-Oriented Programming;REST APIs,Problem Solving;Teamwork,Git;MySQL;AWS,Python Developer,FinTech,0.92
+ROW_003,B.Tech,Computer Science Engineering,Python;SQL;Data Structures;Object-Oriented Programming;REST APIs,Problem Solving;Teamwork,Git;MySQL;AWS,Data Engineer,E-Commerce,0.83
+ROW_004,B.Tech,Mechanical Engineering,CAD Design;Manufacturing Processes;Quality Control;Statistics;Python,Analytical Thinking;Teamwork,AutoCAD;SolidWorks;MS Excel,Design Engineer,Manufacturing,0.95
+ROW_005,B.Tech,Mechanical Engineering,CAD Design;Manufacturing Processes;Quality Control;Statistics;Python,Analytical Thinking;Teamwork,AutoCAD;SolidWorks;MS Excel,Data Analyst,Manufacturing,0.78
+ROW_006,B.Com,Accounting and Finance,Accounting;Taxation;GST;Reconciliation;Financial Modeling,Analytical Thinking;Attention to Detail,Tally;MS Excel;NISM Certification,Accountant,Consulting,0.97
+ROW_007,B.Com,Accounting and Finance,Accounting;Taxation;GST;Reconciliation;Financial Modeling,Analytical Thinking;Attention to Detail,Tally;MS Excel;NISM Certification,Audit Associate,Consulting,0.90
+ROW_008,B.Com,Accounting and Finance,Accounting;Taxation;GST;Reconciliation;Financial Modeling,Analytical Thinking;Attention to Detail,Tally;MS Excel;NISM Certification,Financial Analyst,BFSI,0.88
+ROW_009,B.Com,Computer Applications,Python;SQL;Data Analysis;Data Visualization;Accounting,Analytical Thinking;Communication,MS Excel;Power BI,Data Analyst,FinTech,0.89
+ROW_010,B.Com,Computer Applications,Python;SQL;Data Analysis;Data Visualization;Accounting,Analytical Thinking;Communication,MS Excel;Power BI,Product Analyst,FinTech,0.80
+ROW_011,BBA,Marketing,Digital Marketing;SEO;Social Media Marketing;Market Research;Content Writing,Communication;Presentation,Google Analytics;Google Ads;HubSpot,Digital Marketing Executive,E-Commerce,0.96
+ROW_012,BBA,Marketing,Digital Marketing;SEO;Social Media Marketing;Market Research;Content Writing,Communication;Presentation,Google Analytics;Google Ads;HubSpot,Market Research Analyst,Consulting,0.85
+ROW_013,BBA,Marketing,Digital Marketing;SEO;Social Media Marketing;Market Research;Content Writing,Communication;Presentation,Google Analytics;Google Ads;HubSpot,Business Development Executive,Education,0.82
+ROW_014,BBA,Human Resource Management,Recruitment;HR Operations;Payroll;Interviewing,Communication;Interpersonal Skills,MS Excel;LinkedIn Recruiter,HR Executive,IT & Software,0.95
+ROW_015,BBA,Human Resource Management,Recruitment;HR Operations;Payroll;Interviewing,Communication;Interpersonal Skills,MS Excel;LinkedIn Recruiter,HR Recruiter,Recruitment & Staffing,0.94
+ROW_016,B.Sc,Statistics,Statistics;Python;R;SQL;Data Analysis,Analytical Thinking;Problem Solving,MS Excel;Tableau,Data Analyst,Healthcare,0.95
+ROW_017,B.Sc,Statistics,Statistics;Python;R;SQL;Data Analysis,Analytical Thinking;Problem Solving,MS Excel;Tableau,Risk Analyst,BFSI,0.87
+ROW_018,B.Sc,Statistics,Statistics;Python;R;SQL;Data Analysis,Analytical Thinking;Problem Solving,MS Excel;Tableau,Business Analyst,E-Commerce,0.84
+ROW_019,B.Sc,Biotechnology,Biochemistry;Microbiology;Clinical Research;Data Management;Quality Control,Attention to Detail;Documentation,MS Excel;GCP Certification,Quality Control Executive,Healthcare,0.92
+ROW_020,B.Sc,Biotechnology,Biochemistry;Microbiology;Clinical Research;Data Management;Quality Control,Attention to Detail;Documentation,MS Excel;GCP Certification,Clinical Data Coordinator,Healthcare,0.89
+ROW_021,BCA,Computer Applications,HTML;CSS;JavaScript;PHP;SQL,Problem Solving;Teamwork,Git;React;MySQL,Web Developer,IT & Software,0.96
+ROW_022,BCA,Computer Applications,HTML;CSS;JavaScript;PHP;SQL,Problem Solving;Teamwork,Git;React;MySQL,Frontend Developer,E-Commerce,0.92
+ROW_023,BCA,Computer Applications,HTML;CSS;JavaScript;PHP;SQL,Problem Solving;Teamwork,Git;React;MySQL,QA Engineer,IT & Software,0.77
+ROW_024,BCA,Cloud and Networking,Networking;System Administration;Cloud Computing;Technical Support,Problem Solving;Communication,Linux;AWS;CCNA,Technical Support Engineer,IT & Software,0.93
+ROW_025,BCA,Cloud and Networking,Networking;System Administration;Cloud Computing;Technical Support,Problem Solving;Communication,Linux;AWS;CCNA,System Administrator,BFSI,0.89
+ROW_026,BA,Economics,Statistics;SQL;Data Analysis;Market Research;Data Visualization,Analytical Thinking;Presentation,MS Excel;Tableau,Market Research Analyst,Consulting,0.92
+ROW_027,BA,Economics,Statistics;SQL;Data Analysis;Market Research;Data Visualization,Analytical Thinking;Presentation,MS Excel;Tableau,Data Analyst,Consulting,0.86
+ROW_028,BA,Economics,Statistics;SQL;Data Analysis;Market Research;Data Visualization,Analytical Thinking;Presentation,MS Excel;Tableau,Product Analyst,E-Commerce,0.81
+ROW_029,BA,Psychology,User Research;Survey Design;Wireframing;Interviewing;Statistics,Empathy;Communication,Figma;Google Forms;MS Excel,UX Researcher,IT & Software,0.89
+ROW_030,BA,Psychology,User Research;Survey Design;Wireframing;Interviewing;Statistics,Empathy;Communication,Figma;Google Forms;MS Excel,HR Recruiter,Recruitment & Staffing,0.82
