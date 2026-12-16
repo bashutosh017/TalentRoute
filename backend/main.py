@@ -1,4 +1,5 @@
 from pathlib import Path
+import uvicorn
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -56,3 +57,5 @@ def serve_frontend(full_path: str) -> FileResponse:
         raise HTTPException(status_code=404, detail="API route not found")
     return FileResponse(INDEX_FILE)
 
+if __name__=="__main__":
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
