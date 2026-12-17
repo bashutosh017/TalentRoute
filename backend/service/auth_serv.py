@@ -16,26 +16,26 @@ def new_user(data:UserRegister,db:Session):
             detail="Email is already registered."
         )
 
-    new_user=User(
+    user=User(
         email=data.email,
-        hash_password=data.password,
+        hashed_password=hash_password(data.password),
         username=data.username
     )
 
-    db.add(new_user)
+    db.add(user)
     db.commit()
-    db.refresh()
+    db.refresh(user)
 
-    return new_user
+    return user
 
 def login_user(data:UserLogin,db:Session):
     user=db.query(User).filter(
         User.email==data.email
     ).first()
 
-    if  not user or verify_password(
+    if not user or not verify_password(
         data.password,
-        user.hased_password
+        user.hashed_password
     ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

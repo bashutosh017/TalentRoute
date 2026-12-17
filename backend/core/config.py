@@ -24,10 +24,10 @@ class Settings:
     DATABASE_URL = _normalize_database_url(
         os.getenv(
             "DATABASE_URL",
-            "postgresql://postgres:Lipun%40123@localhost:5432/TalentRoute",
+            f"sqlite:///{(BASE_DIR / 'talentroute.db').as_posix()}",
         )
     )
-    SECRET_KEY = os.getenv("SECRET_KEY")
+    SECRET_KEY = os.getenv("SECRET_KEY", "talentroute-development-only-secret")
     ALGORITHM = os.getenv("ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MIN = int(
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")

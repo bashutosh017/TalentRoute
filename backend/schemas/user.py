@@ -7,5 +7,4 @@ class UserResponse(BaseModel):
     email:EmailStr
     created_at:datetime
 
-
-    model=ConfigDict(from_attributes=True)
+    model_config=ConfigDict(from_attributes=True)

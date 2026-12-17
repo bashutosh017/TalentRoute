@@ -13,7 +13,7 @@ class User(Base):
         index=True
     )
 
-    name:Mapped[str]=mapped_column(
+    username:Mapped[str]=mapped_column(
         String(100),
         unique=False,
         nullable=False,
@@ -27,7 +27,7 @@ class User(Base):
         index=True
     )
 
-    hased_password=Mapped[str]=mapped_column(
+    hashed_password:Mapped[str]=mapped_column(
         String(255),
         nullable=False
     )

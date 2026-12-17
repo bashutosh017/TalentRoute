@@ -7,14 +7,13 @@ TalentRoute is an early-career internship discovery platform for students and pe
 - Responsive landing page for first-time job seekers
 - Hash-based navigation for Home, About, Log in, and Sign up views
 - Early-career role, skills, and opportunity messaging
-- FastAPI health and demo endpoints
-- Frontend/API integration example in development mode
+- Career prediction using the trained PyTorch model and its saved encoders
+- Live Naukri job searches by career and location, returned directly to the user
+- FastAPI authentication, career, and job-search endpoints
 - SQLAlchemy database foundation and Pydantic user schemas
 - Career and industry dataset preparation utilities
 - PyTorch career/industry matching model and saved encoders
 - Render deployment configuration for a single Python web service
-
-> The current authentication and account forms are UI prototypes. Backend account routes and live internship matching are not yet connected to the frontend.
 
 ## Technology
 
@@ -116,6 +115,7 @@ Install Python dependencies:
 
 ```bash
 uv sync
+uv run playwright install chromium
 ```
 
 Install frontend dependencies:
@@ -164,8 +164,16 @@ Open `http://localhost:8000`.
 |---|---|---|
 | `GET` | `/api/health` | Reports backend availability |
 | `POST` | `/api/demo` | Accepts a JSON message and returns it as an echo |
+| `POST` | `/api/career/predict` | Predicts career and industry from recognized skills |
+| `GET` | `/api/jobs/search` | Searches Naukri by role and location and returns results directly; does not use `jobs.json` |
+| `POST` | `/api/auth/register` | Registers a user account |
+| `POST` | `/api/auth/login` | Returns an access token |
 | `GET` | `/docs` | Opens the FastAPI Swagger UI |
 | `GET` | `/redoc` | Opens the ReDoc API documentation |
+
+Career prediction uses the feature encoders in `model/internmatch_encoders.joblib` and the weights in `model/internmatch_model.pth`. It currently consumes technical skills, soft skills, and tools/certifications; the submitted graduation course and branch are not model inputs.
+
+Live job search requires a location and the Playwright Chromium browser, which the Render build installs.
 
 Example health request:
 
@@ -245,10 +253,9 @@ Set `DATABASE_URL` and any authentication secrets in the Render service environm
 
 ## Current development status
 
-- Implemented: responsive public interface, hash navigation, FastAPI health/demo API, static production serving
-- Foundation present: SQLAlchemy, user model, auth/request schemas
-- UI prototype: account login and signup forms
-- Not yet connected: account registration/login, database-backed user sessions, live internship search and matching
+- Implemented: responsive interface, hash navigation, account registration/login, career prediction, live job search, and static production serving
+- Career model: `model/internmatch_model.pth` with encoders from `model/internmatch_encoders.joblib`
+- Job search: `backend/api/jobs_search.py` searches by role and location and returns live results directly without reading or writing `jobs.json`
 
 ## Documentation
 

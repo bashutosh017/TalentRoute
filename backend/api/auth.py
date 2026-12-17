@@ -21,4 +21,9 @@ router=APIRouter(
     status_code=status.HTTP_201_CREATED
 )
 def registe(data:UserRegister,db:Session=Depends(get_db)):
-    return new_user()
+    return new_user(data, db)
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(data:UserLogin,db:Session=Depends(get_db)):
+    return login_user(data, db)

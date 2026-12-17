@@ -61,6 +61,43 @@ curl -X POST http://localhost:8000/api/demo \
   -d '{"text":"Hello from TalentRoute"}'
 ```
 
+## Career prediction
+
+### `POST /api/career/predict`
+
+Predicts career and industry using `model/internmatch_model.pth` and the matching
+skill encoders in `model/internmatch_encoders.joblib`.
+
+Request:
+
+```json
+{
+  "graduation_course": "BTech",
+  "branch": "Computer Science and Engineering",
+  "technical_skills": ["Python", "SQL"],
+  "soft_skills": ["Problem Solving"],
+  "tools_certifications": ["Git"]
+}
+```
+
+The model uses technical skills, soft skills, and tools/certifications.
+Graduation course and branch are accepted for the profile form but are not
+features in the saved model. At least one submitted skill must match the
+encoder vocabulary.
+
+The response contains `career`, `predicted_career`, `alternatives`,
+`industry_domain`, `confidence`, `unrecognized_skills`, and `explanation`.
+
+## Live job search
+
+### `GET /api/jobs/search?role=Python%20Developer&location=Bhubaneswar`
+
+Searches Naukri using the requested role and location. The endpoint returns
+`total`, `jobs`, and `source`. Results are returned directly in the response
+and are not read from or written to `jobs.json`. If Naukri blocks or the live
+search fails, the endpoint returns an error instead of serving saved results.
+Chromium must be installed for Playwright.
+
 ## Validation
 
 The demo text is required and must contain between 1 and 500 characters. Invalid requests return a FastAPI validation response.

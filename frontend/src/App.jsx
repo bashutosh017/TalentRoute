@@ -1,31 +1,98 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import DashboardPage from './components/DashboardPage.jsx'
+
+
+const API_BASE_URL = '/api'
+
+const getStoredToken = () => sessionStorage.getItem('talentroute_token')
+
+const getStoredUser = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem('talentroute_user') || 'null')
+  } catch {
+    return null
+  }
+}
+
+const PROTECTED_PAGES = [
+  'dashboard',
+  'career-prediction',
+  'hunt-jobs',
+  'logout',
+]
+
+const PUBLIC_PAGES = ['home', 'about', 'login', 'signup']
+
+
 
 function Brand() {
   return (
-    <a className="brand" href="#/home" aria-label="TalentRoute home">
-      <span className="brand-mark" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <span>Talent<span className="brand-accent">Route</span></span>
+    <a href="#/home" className="brand">
+      <span className="brand-mark">T</span>
+      <span className="brand-name">TalentRoute</span>
     </a>
   )
 }
 
-function Header({ page }) {
+
+
+function Header({ page, token }) {
+  const isDashboard = PROTECTED_PAGES.includes(page)
+
   return (
     <header className="site-header">
-      <Brand />
-      <nav className="main-nav" aria-label="Main navigation">
-        <a className={page === 'home' ? 'active' : ''} href="#/home">Home</a>
-        <a className={page === 'about' ? 'active' : ''} href="#/about">About us</a>
-      </nav>
-      <div className="header-actions">
-        <a className="login-link" href="#/login">Log in</a>
-        <a className="button button-small button-dark" href="#/signup">Get started <span aria-hidden="true">↗</span></a>
+      <div className="header-inner">
+        <Brand />
+
+        <nav className="main-nav">
+          {token ? (
+            <>
+              <a
+                href="#/dashboard"
+                className={isDashboard ? 'active' : ''}
+              >
+                Dashboard
+              </a>
+
+              <a href="#/career-prediction">
+                Career Prediction
+              </a>
+
+              <a href="#/hunt-jobs">
+                Hunt Jobs
+              </a>
+
+              <a href="#/logout" className="nav-cta">
+                Logout
+              </a>
+            </>
+          ) : (
+            <>
+              <a
+                href="#/home"
+                className={page === 'home' ? 'active' : ''}
+              >
+                Home
+              </a>
+
+              <a
+                href="#/about"
+                className={page === 'about' ? 'active' : ''}
+              >
+                About us
+              </a>
+
+              <a href="#/login">
+                Log in
+              </a>
+
+              <a href="#/signup" className="nav-cta">
+                Get started
+              </a>
+            </>
+          )}
+        </nav>
       </div>
     </header>
   )
@@ -33,252 +100,609 @@ function Header({ page }) {
 
 function DoodleArtwork() {
   return (
-    <div className="artwork" aria-label="Illustration of a student finding an internship">
-      <div className="art-sun" />
-      <svg className="art-squiggle" viewBox="0 0 450 370" fill="none" aria-hidden="true">
-        <path d="M56 265c-31-40 3-99 52-83 43 14 26 74 68 67 34-6 28-68 70-74 31-4 39 28 62 25 31-4 30-58 72-61" />
-        <path d="M321 72c28-22 60-13 72 8 15 26-9 49-27 67" />
-        <path d="M72 84c15-18 37-21 54-9" />
-      </svg>
-      <span className="art-star star-one" aria-hidden="true">✳</span>
-      <span className="art-star star-two" aria-hidden="true">✳</span>
-      <span className="art-spark" aria-hidden="true">✦</span>
-      <div className="match-card">
-        <div className="match-card-top">
-          <span className="match-card-icon">✳</span>
-          <span className="match-status"><i /> Just for you</span>
-        </div>
-        <p className="match-label">A ROLE TO EXPLORE</p>
-        <h3>Product Design<br />Intern</h3>
-        <p className="match-company">Early career <span>·</span> Design</p>
-        <div className="match-divider" />
-        <div className="match-bottom">
-          <div className="avatar-stack" aria-hidden="true"><i>A</i><i>M</i><i>J</i></div>
-          <span>Explore similar roles</span>
-          <span className="match-arrow">↗</span>
-        </div>
+    <div className="hero-artwork" aria-hidden="true">
+      <div className="artwork-circle artwork-circle-one" />
+      <div className="artwork-circle artwork-circle-two" />
+
+      <div className="artwork-card">
+        <span className="artwork-icon">✦</span>
+        <span>Discover your direction</span>
       </div>
-      <div className="floating-note note-top"><span className="note-check">✓</span><span><b>Good fit!</b><small>Your skills are a match</small></span></div>
-      <div className="floating-note note-bottom"><span className="note-emoji">✺</span><span><b>Small steps,</b><small>big beginnings.</small></span></div>
-      <span className="art-caption">a little closer to the work you love <span>♡</span></span>
+
+      <div className="artwork-card artwork-card-bottom">
+        <span className="artwork-icon">↗</span>
+        <span>Build your future</span>
+      </div>
     </div>
   )
 }
 
 function ApiDemo() {
-  const [apiStatus, setApiStatus] = useState('Checking API...')
-  const [text, setText] = useState('Hello from TalentRoute')
-  const [result, setResult] = useState('')
+  const [health, setHealth] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  useEffect(() => {
-    let active = true
-
-    async function checkApi() {
-      try {
-        const response = await fetch('/api/health')
-        if (!response.ok) {
-          throw new Error(`Health check failed (${response.status})`)
-        }
-        const data = await response.json()
-        if (active) setApiStatus(data.message)
-      } catch (error) {
-        if (active) {
-          setApiStatus(error instanceof Error ? error.message : 'API is unavailable.')
-        }
-      }
-    }
-
-    checkApi()
-    return () => {
-      active = false
-    }
-  }, [])
-
-  async function submitDemo(event) {
-    event.preventDefault()
-    setResult('')
+  async function checkApi() {
+    setLoading(true)
+    setError('')
+    setHealth(null)
 
     try {
-      const response = await fetch('/api/demo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      })
-      const data = await response.json()
+      const response = await fetch(`${API_BASE_URL}/health`)
+
       if (!response.ok) {
-        throw new Error(data.detail || `Request failed (${response.status})`)
+        throw new Error('Backend health check failed.')
       }
-      setResult(`${data.message} Echo: ${data.echo}`)
-    } catch (error) {
-      setResult(error instanceof Error ? error.message : 'The API request failed.')
+
+      const data = await response.json()
+      setHealth(data)
+    } catch (err) {
+      setError(err.message || 'Unable to connect to backend.')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <section className="api-demo" aria-labelledby="api-demo-title">
+    <div className="api-demo">
       <div>
-        <span className="section-kicker">DEVELOPMENT EXAMPLE</span>
-        <h2 id="api-demo-title">Frontend to FastAPI</h2>
-        <p>GET /api/health <span role="status">{apiStatus}</span></p>
+        <strong>Backend connection</strong>
+        <p>Check whether the TalentRoute API is running.</p>
       </div>
-      <form onSubmit={submitDemo}>
-        <label htmlFor="api-demo-text">POST a sample message</label>
-        <div className="api-demo-controls">
-          <input
-            id="api-demo-text"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            maxLength={500}
-            required
-          />
-          <button className="button button-dark" type="submit">Send POST</button>
-        </div>
-        {result && <p className="api-demo-result" role="status">{result}</p>}
-      </form>
-    </section>
+
+      <button
+        type="button"
+        onClick={checkApi}
+        disabled={loading}
+        className="button button-secondary"
+      >
+        {loading ? 'Checking...' : 'Check API'}
+      </button>
+
+      {health && (
+        <pre className="api-response">
+          {JSON.stringify(health, null, 2)}
+        </pre>
+      )}
+
+      {error && <p className="form-error">{error}</p>}
+    </div>
   )
 }
 
 function HomePage() {
   return (
-    <>
-      <main>
-        <section className="home-hero">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> MADE FOR YOUR FIRST BIG BREAK</div>
-            <h1>Your next chapter<br />starts <span>here.</span></h1>
-            <p className="hero-description">Finding your first opportunity shouldn’t feel like a full-time job. Find internships that fit your skills, your interests, and the future you’re building.</p>
-            <div className="hero-actions">
-              <a className="button button-dark" href="#/signup">Find your match <span aria-hidden="true">↗</span></a>
-              <a className="text-link" href="#/about">See how it works <span aria-hidden="true">→</span></a>
-            </div>
-            <div className="hero-proof">
-              <div className="proof-avatars" aria-hidden="true"><span>R</span><span>K</span><span>S</span><span>+</span></div>
-              <p><b>A good place to start.</b><br />Thoughtfully built for students.</p>
-            </div>
+    <main>
+      <section className="hero-section">
+        <div className="hero-content">
+          <span className="eyebrow">
+            YOUR CAREER. YOUR DIRECTION.
+          </span>
+
+          <h1>
+            Find your path.
+            <br />
+            <span>Build your future.</span>
+          </h1>
+
+          <p>
+            Discover career opportunities that match your skills,
+            education and ambitions. TalentRoute helps you explore
+            your potential and find your next opportunity.
+          </p>
+
+          <div className="hero-actions">
+            <a href="#/signup" className="button button-primary">
+              Get started <span>↗</span>
+            </a>
+
+            <a href="#/about" className="button button-secondary">
+              Explore TalentRoute
+            </a>
           </div>
-          <DoodleArtwork />
-          <span className="hero-index">01 / YOUR JOURNEY</span>
-        </section>
-        <section className="value-strip">
-          <div className="value-heading"><span className="section-kicker">LESS SCROLLING, MORE STARTING</span><h2>A better first step.</h2></div>
-          <div className="value-item"><span className="value-number">01</span><div><h3>Made for early careers</h3><p>Opportunities that welcome new talent.</p></div></div>
-          <div className="value-item"><span className="value-number">02</span><div><h3>Find your kind of work</h3><p>Explore roles that fit where you want to go.</p></div></div>
-          <div className="value-item"><span className="value-number">03</span><div><h3>Start with confidence</h3><p>Make the next move at your own pace.</p></div></div>
-        </section>
-        {import.meta.env.DEV && <ApiDemo />}
-        <section className="home-cta">
-          <span className="section-kicker">THE FIRST YES IS OUT THERE</span>
-          <h2>Let’s find your place<br />to begin.</h2>
-          <a className="button button-light" href="#/signup">Create your free account <span aria-hidden="true">↗</span></a>
-          <span className="cta-doodle" aria-hidden="true">✳</span>
-        </section>
-      </main>
-      <Footer />
-    </>
-  )
-}
 
-function AboutPage() {
-  return (
-    <>
-      <main className="about-page">
-        <section className="about-hero">
-          <div className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT US</div>
-          <h1>Because everyone<br />deserves a <span>first chance.</span></h1>
-          <p>TalentRoute is here to make the jump from learning to doing feel a little less daunting. We bring early-career opportunities closer to the people ready to grow into them.</p>
-          <span className="about-doodle about-sun" aria-hidden="true">✳</span>
-          <span className="about-doodle about-heart" aria-hidden="true">♡</span>
-        </section>
-        <section className="about-body">
-          <div className="about-statement"><span className="section-kicker">WHY WE’RE HERE</span><h2>Potential is everywhere.<br /><span>Opportunity should be, too.</span></h2></div>
-          <div className="about-copy"><p>Starting out can be confusing. Job boards can feel crowded, experience requirements can feel impossible, and it’s not always clear where to begin.</p><p>We’re building a more welcoming way to discover internships: one that puts students and early-career talent first, and helps every next step feel a little more possible.</p><a className="text-link" href="#/signup">Take your first step <span aria-hidden="true">→</span></a></div>
-        </section>
-        <section className="about-values">
-          <div><span className="value-number">01</span><h3>People first</h3><p>There’s more to you than a list of credentials. We want to help you find opportunities where you can learn and contribute.</p></div>
-          <div><span className="value-number">02</span><h3>Room to begin</h3><p>Your first role is a starting point, not a finish line. We make space for curiosity, growth, and potential.</p></div>
-          <div><span className="value-number">03</span><h3>Progress, together</h3><p>Career journeys look different for everyone. We’re here to make the next step easier to see.</p></div>
-        </section>
-      </main>
-      <Footer />
-    </>
-  )
-}
-
-function AuthPage({ type }) {
-  const isSignup = type === 'signup'
-  const [message, setMessage] = useState('')
-
-  function handleSubmit(event) {
-    event.preventDefault()
-    setMessage('Your details are ready. Account access will be available once the sign-in service is connected.')
-  }
-
-  return (
-    <main className="auth-page">
-      <section className="auth-aside">
-        <a className="back-home" href="#/home">← <span>Back to home</span></a>
-        <div className="auth-aside-content">
-          <span className="auth-doodle-star" aria-hidden="true">✳</span>
-          <span className="section-kicker">{isSignup ? 'YOUR NEXT CHAPTER' : 'GOOD TO HAVE YOU BACK'}</span>
-          <h1>{isSignup ? <>A little closer<br />to <span>what’s next.</span></> : <>Let’s pick up<br />where you <span>left off.</span></>}</h1>
-          <p>{isSignup ? 'Make an account and start exploring opportunities made for your next step.' : 'Your next opportunity could be just around the corner.'}</p>
-          <div className="auth-aside-note"><span>“</span><p>Big things often start with one small yes.</p></div>
+          <div className="hero-note">
+            Designed to connect your skills with opportunities.
+          </div>
         </div>
-        <div className="auth-aside-footer"><Brand /><span>Opportunity, meet possibility.</span></div>
+
+        <DoodleArtwork />
       </section>
-      <section className="auth-form-wrap">
-        <div className="auth-form-head">
-          <span className="section-kicker">{isSignup ? 'START HERE' : 'WELCOME BACK'}</span>
-          <h2>{isSignup ? 'Create your account' : 'Log in to TalentRoute'}</h2>
-          <p>{isSignup ? 'A few details and you’re on your way.' : 'Enter your details to continue.'}</p>
+
+      <section className="features-section">
+        <div className="section-heading">
+          <span className="eyebrow">WHAT YOU CAN DO</span>
+          <h2>Your next step starts here.</h2>
         </div>
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {isSignup && <label>Full name<input name="name" type="text" placeholder="Your name" autoComplete="name" required /></label>}
-          {isSignup && <label>Phone number<input name="phone" type="tel" placeholder="+91 1234567890" autoComplete="tel" required /></label>}
-          <label>Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label>
-          <label>Password<input name="password" type="password" placeholder="At least 8 characters" autoComplete={isSignup ? 'new-password' : 'current-password'} minLength="8" required /></label>
-          {!isSignup && <div className="form-extra"><label className="remember-check"><input type="checkbox" /> <span>Remember me</span></label><button className="forgot-link" type="button" onClick={() => setMessage('Password reset will be available once the sign-in service is connected.')}>Forgot password?</button></div>}
-          <button className="button button-dark auth-submit" type="submit">{isSignup ? 'Create account' : 'Log in'} <span aria-hidden="true">↗</span></button>
-          {message && <p className="form-message" role="status">{message}</p>}
-        </form>
-        <p className="auth-switch">{isSignup ? 'Already have an account?' : 'New around here?'} <a href={isSignup ? '#/login' : '#/signup'}>{isSignup ? 'Log in' : 'Create an account'}</a></p>
-        {isSignup && <p className="terms-copy">By creating an account, you agree to our <a href="#/about">Terms of Use</a> and <a href="#/about">Privacy Policy</a>.</p>}
+
+        <div className="features-grid">
+          <article className="feature-card">
+            <span className="feature-number">01</span>
+            <h3>Career Prediction</h3>
+            <p>
+              Explore career paths based on your education,
+              technical skills and soft skills.
+            </p>
+          </article>
+
+          <article className="feature-card">
+            <span className="feature-number">02</span>
+            <h3>Job Hunting</h3>
+            <p>
+              Search for opportunities that align with your
+              career goals and technical interests.
+            </p>
+          </article>
+
+          <article className="feature-card">
+            <span className="feature-number">03</span>
+            <h3>Career Direction</h3>
+            <p>
+              Understand possible career paths and take
+              meaningful steps towards your goals.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section className="api-section">
+        <div className="section-heading">
+          <span className="eyebrow">DEVELOPER CONNECTION</span>
+          <h2>Test the backend connection.</h2>
+        </div>
+
+        <ApiDemo />
       </section>
     </main>
   )
 }
 
+function AboutPage() {
+  return (
+    <main className="about-page">
+      <section className="about-hero">
+        <span className="eyebrow">ABOUT TALENTROUTE</span>
+
+        <h1>
+          Turning skills into
+          <br />
+          <span>opportunities.</span>
+        </h1>
+
+        <p>
+          TalentRoute is a career exploration and job discovery
+          platform designed to help students and job seekers
+          identify potential career paths and discover relevant
+          opportunities.
+        </p>
+      </section>
+
+      <section className="about-content">
+        <article>
+          <h2>Our mission</h2>
+          <p>
+            To make career exploration more accessible by
+            connecting academic backgrounds, technical skills
+            and professional ambitions with suitable career
+            opportunities.
+          </p>
+        </article>
+
+        <article>
+          <h2>Our vision</h2>
+          <p>
+            To build a platform where discovering your career
+            direction and finding opportunities becomes a
+            simpler and more informed process.
+          </p>
+        </article>
+      </section>
+    </main>
+  )
+}
+
+
+function AuthPage({ type, onAuthenticated }) {
+  const isSignup = type === 'signup'
+
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    password: '',
+  })
+
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  function handleChange(event) {
+    const { name, value } = event.target
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+
+    setError('')
+    setMessage('')
+
+    if (!form.email.trim() || !form.password) {
+      setError('Please enter your email and password.')
+      return
+    }
+
+    if (isSignup && !form.name.trim()) {
+      setError('Please enter your full name.')
+      return
+    }
+
+    setBusy(true)
+
+    try {
+      const endpoint = isSignup
+        ? '/auth/register'
+        : '/auth/login'
+
+      const payload = isSignup
+        ? {
+            username: form.name.trim(),
+            email: form.email.trim(),
+            password: form.password,
+          }
+        : {
+            email: form.email.trim(),
+            password: form.password,
+          }
+
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        const detail = data.detail || data.message
+
+        throw new Error(
+          typeof detail === 'string'
+            ? detail
+            : 'Authentication failed. Please check your details.'
+        )
+      }
+
+      let authData = data
+
+      if (isSignup) {
+        const loginResponse = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: form.email.trim(),
+            password: form.password,
+          }),
+        })
+
+        authData = await loginResponse.json().catch(() => ({}))
+
+        if (!loginResponse.ok) {
+          throw new Error(
+            typeof authData.detail === 'string'
+              ? authData.detail
+              : 'Account created, but automatic login failed.'
+          )
+        }
+      }
+
+      const token = authData.access_token || authData.token
+
+      if (!token) {
+        throw new Error(
+          'Authentication succeeded, but the backend did not return an access token.'
+        )
+      }
+
+      const user =
+        authData.user ||
+        authData.profile ||
+        (isSignup
+          ? {
+              name: form.name.trim(),
+              email: form.email.trim(),
+            }
+          : {
+              name: form.email.split('@')[0],
+              email: form.email,
+            })
+
+      onAuthenticated({
+        token,
+        user,
+      })
+    } catch (err) {
+      setError(err.message || 'Something went wrong.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <div className="auth-container">
+        <div className="auth-intro">
+          <span className="eyebrow">
+            {isSignup ? 'START YOUR JOURNEY' : 'WELCOME BACK'}
+          </span>
+
+          <h1>
+            {isSignup ? (
+              <>
+                Create your
+                <br />
+                <span>account.</span>
+              </>
+            ) : (
+              <>
+                Your next step
+                <br />
+                <span>starts here.</span>
+              </>
+            )}
+          </h1>
+
+          <p>
+            {isSignup
+              ? 'Join TalentRoute and start discovering your career possibilities.'
+              : 'Log in to continue exploring your career opportunities.'}
+          </p>
+        </div>
+
+        <form className="auth-form" onSubmit={handleSubmit}>
+          {isSignup && (
+            <>
+              <label htmlFor="name">Full name</label>
+
+              <input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Enter your full name"
+                value={form.name}
+                onChange={handleChange}
+                autoComplete="name"
+                required
+              />
+
+              <label htmlFor="phone">Phone number</label>
+
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                placeholder="Enter your phone number"
+                value={form.phone}
+                onChange={handleChange}
+                autoComplete="tel"
+              />
+            </>
+          )}
+
+          <label htmlFor="email">Email address</label>
+
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={handleChange}
+            autoComplete="email"
+            required
+          />
+
+          <label htmlFor="password">Password</label>
+
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Enter your password"
+            value={form.password}
+            onChange={handleChange}
+            autoComplete={isSignup ? 'new-password' : 'current-password'}
+            required
+          />
+
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          {message && (
+            <p className="form-success">
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="button button-primary auth-submit"
+            disabled={busy}
+          >
+            {busy
+              ? 'Please wait...'
+              : isSignup
+                ? 'Create account'
+                : 'Log in'}
+          </button>
+
+          <p className="auth-switch">
+            {isSignup
+              ? 'Already have an account? '
+              : "Don't have an account? "}
+
+            <a href={isSignup ? '#/login' : '#/signup'}>
+              {isSignup ? 'Log in' : 'Sign up'}
+            </a>
+          </p>
+        </form>
+      </div>
+    </main>
+  )
+}
+
+
+
 function Footer() {
   return (
     <footer className="site-footer">
-      <Brand />
-      <span>Made for wherever you’re starting from.</span>
-      <div><a href="#/about">About us</a><a href="#/login">Log in</a><a href="#/signup">Get started</a></div>
-      <small>© {new Date().getFullYear()} TalentRoute</small>
+      <div className="footer-inner">
+        <Brand />
+
+        <p>
+          © {new Date().getFullYear()} TalentRoute.
+          Built for better career decisions.
+        </p>
+      </div>
     </footer>
   )
 }
 
-function App() {
-  const [page, setPage] = useState(() => window.location.hash.replace('#/', '') || 'home')
+// --------------------------------------------------
+// Main application
+// --------------------------------------------------
 
+export default function App() {
+  const [token, setToken] = useState(getStoredToken)
+  const [user, setUser] = useState(getStoredUser)
+  const storedPage = window.location.hash.replace('#/', '') || 'home'
+  const initialPage =
+    PROTECTED_PAGES.includes(storedPage) && !token ? 'login' : storedPage
+
+  const [page, setPage] = useState(initialPage)
+
+  // Keep the page synchronized with the URL hash.
   useEffect(() => {
-    const updatePage = () => setPage(window.location.hash.replace('#/', '') || 'home')
-    window.addEventListener('hashchange', updatePage)
-    return () => window.removeEventListener('hashchange', updatePage)
-  }, [])
+    function handleHashChange() {
+      const requestedPage =
+        window.location.hash.replace('#/', '') || 'home'
 
-  const currentPage = ['home', 'about', 'login', 'signup'].includes(page) ? page : 'home'
+      if (PROTECTED_PAGES.includes(requestedPage) && !token) {
+        window.location.hash = '#/login'
+        setPage('login')
+        return
+      }
+
+      if (token && (requestedPage === 'login' || requestedPage === 'signup')) {
+        window.location.hash = '#/dashboard'
+        setPage('dashboard')
+        return
+      }
+
+      setPage(requestedPage)
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange)
+    }
+  }, [page, token])
+
+  
+  function handleAuthenticated(authData) {
+    sessionStorage.setItem('talentroute_token', authData.token)
+    sessionStorage.setItem(
+      'talentroute_user',
+      JSON.stringify(authData.user)
+    )
+
+    setToken(authData.token)
+    setUser(authData.user)
+
+    window.location.hash = '#/dashboard'
+    setPage('dashboard')
+  }
+
+  // Handle logout.
+  function handleLogout() {
+    sessionStorage.removeItem('talentroute_token')
+    sessionStorage.removeItem('talentroute_user')
+
+    setToken(null)
+    setUser(null)
+
+    window.location.hash = '#/home'
+    setPage('home')
+  }
+
+  // Invalid route handling.
+  const validPage = [
+    ...PUBLIC_PAGES,
+    ...PROTECTED_PAGES,
+  ].includes(page)
+
+  if (!validPage) {
+    return (
+      <div className="app">
+        <Header page="home" token={token} />
+
+        <main className="not-found-page">
+          <h1>404</h1>
+          <p>We couldn't find that page.</p>
+          <a href="#/home" className="button button-primary">
+            Back to home
+          </a>
+        </main>
+
+        <Footer />
+      </div>
+    )
+  }
 
   return (
-    <div className={`app-shell page-${currentPage}`}>
-      {currentPage !== 'login' && currentPage !== 'signup' && <Header page={currentPage} />}
-      {currentPage === 'home' && <HomePage />}
-      {currentPage === 'about' && <AboutPage />}
-      {(currentPage === 'login' || currentPage === 'signup') && <AuthPage type={currentPage} />}
+    <div className="app">
+      <Header page={page} token={token} />
+
+      {page === 'home' && <HomePage />}
+
+      {page === 'about' && <AboutPage />}
+
+      {page === 'login' && (
+        <AuthPage
+          type="login"
+          onAuthenticated={handleAuthenticated}
+        />
+      )}
+
+      {page === 'signup' && (
+        <AuthPage
+          type="signup"
+          onAuthenticated={handleAuthenticated}
+        />
+      )}
+
+      {PROTECTED_PAGES.includes(page) && token && (
+        <DashboardPage
+          page={page}
+          user={user}
+          token={token}
+          onLogout={handleLogout}
+        />
+      )}
+
+      <Footer />
     </div>
   )
 }
-
-export default App
