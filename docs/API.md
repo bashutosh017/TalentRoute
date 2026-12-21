@@ -94,9 +94,10 @@ The response contains `career`, `predicted_career`, `alternatives`,
 
 Searches Naukri using the requested role and location. The endpoint returns
 `total`, `jobs`, and `source`. Results are returned directly in the response
-and are not read from or written to `jobs.json`. If Naukri blocks or the live
-search fails, the endpoint returns an error instead of serving saved results.
-Chromium must be installed for Playwright.
+and are not read from or written to `jobs.json`. The Rust job-search service
+handles the live Naukri and Adzuna providers. FastAPI falls back to the existing
+Python Naukri/Adzuna implementation if the Rust service is unavailable.
+Chromium must be installed for the Python fallback.
 
 ## Validation
 

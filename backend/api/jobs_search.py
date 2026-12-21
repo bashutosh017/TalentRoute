@@ -5,6 +5,7 @@ import threading
 from typing import Any
 from urllib.parse import quote, urlencode, urljoin
 from urllib.request import urlopen
+import urllib.error
 
 from pathlib import Path
 from backend.logging_config import attach_file_log
@@ -33,6 +34,30 @@ MAX_PAGES = 3
 PROFILE_DIR = "naukri-profile"
 # Only one browser can use the profile folder at a time.
 BROWSER_LOCK = threading.Lock()
+RUST_JOB_SEARCH_URL = os.getenv("JOB_SEARCH_URL", "http://127.0.0.1:3001")
+
+
+def search_rust_service(
+    role: str,
+    location: str,
+    min_jobs: int,
+) -> dict[str, Any]:
+    """Call the Rust job-search service while preserving the FastAPI contract."""
+    params = urlencode({
+        "role": role,
+        "location": location,
+        "min_jobs": min_jobs,
+    })
+    url = f"{RUST_JOB_SEARCH_URL.rstrip('/')}/api/jobs/search?{params}"
+    try:
+        with urlopen(url, timeout=35) as response:
+            data = json.load(response)
+    except (OSError, json.JSONDecodeError, urllib.error.HTTPError) as exc:
+        raise RuntimeError(f"Rust job-search service unavailable: {exc}") from exc
+
+    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+        raise RuntimeError("Rust job-search service returned an invalid response.")
+    return data
 
 
 def slugify(text: str) -> str:
@@ -93,10 +118,8 @@ def launch_browser(p: Playwright) -> BrowserContext:
     """Open the installed Chrome off-screen with a saved profile."""
     return p.chromium.launch_persistent_context(
         PROFILE_DIR,
-        channel="chrome",
-        headless=False,
+        headless=True,
         viewport={"width": 1280, "height": 800},
-        args=["--window-position=-32000,-32000"],
     )
 
 
@@ -214,18 +237,25 @@ def search_jobs(
     min_jobs: int = Query(default=MIN_JOBS, ge=1, le=20),
 ):
     try:
-        jobs, source = scrape_naukri(role, location, min_jobs=min_jobs), "live"
+        rust_result = search_rust_service(role, location, min_jobs)
+        return rust_result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except (PlaywrightError, RuntimeError) as exc:
+    except RuntimeError as rust_exc:
         try:
-            jobs, source = search_adzuna(role, location, min_jobs), "adzuna"
-        except RuntimeError as fallback_exc:
-            raise HTTPException(
-                status_code=502, detail=f"{exc} {fallback_exc}"
-            ) from fallback_exc
-
-    return {"total": len(jobs), "jobs": jobs, "source": source}
+            jobs = scrape_naukri(role, location, min_jobs=min_jobs)
+            return {"total": len(jobs), "jobs": jobs, "source": "live"}
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except (PlaywrightError, RuntimeError) as exc:
+            try:
+                jobs = search_adzuna(role, location, min_jobs)
+                return {"total": len(jobs), "jobs": jobs, "source": "adzuna"}
+            except RuntimeError as fallback_exc:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"{rust_exc} {exc} {fallback_exc}",
+                ) from fallback_exc
 
 
 if __name__ == "__main__":
