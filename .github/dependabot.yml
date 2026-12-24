@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"     # use "pip" for Python
+    directory: "/"               # folder containing package.json
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
