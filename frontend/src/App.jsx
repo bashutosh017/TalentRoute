@@ -586,7 +586,7 @@ function Footer() {
 export default function App() {
   const [token, setToken] = useState(getStoredToken)
   const [user, setUser] = useState(getStoredUser)
-  const storedPage = window.location.hash.replace('#/', '') || 'home'
+  const storedPage = window.location.hash.replace('#/', '').split('?')[0] || 'home'
   const initialPage =
     PROTECTED_PAGES.includes(storedPage) && !token ? 'login' : storedPage
 
@@ -596,7 +596,7 @@ export default function App() {
   useEffect(() => {
     function handleHashChange() {
       const requestedPage =
-        window.location.hash.replace('#/', '') || 'home'
+        window.location.hash.replace('#/', '').split('?')[0] || 'home'
 
       if (PROTECTED_PAGES.includes(requestedPage) && !token) {
         window.location.hash = '#/login'

@@ -43,6 +43,18 @@ const COURSE_BRANCHES = {
   Other: ['Other'],
 }
 
+const PLATFORMS = {
+  linkedin: 'LinkedIn',
+  naukri: 'Naukri',
+  indeed: 'Indeed',
+  google: 'Google',
+}
+
+function platformUrl(platform, query, location = '') {
+  const params = new URLSearchParams({ platform, q: query.trim(), location: location.trim() })
+  return `/api/redirect?${params}`
+}
+
 async function apiRequest(url, options = {}) {
   const token = sessionStorage.getItem('talentroute_token')
 
@@ -286,6 +298,17 @@ function CareerPrediction() {
               <a className="button button-dark result-action" href={`#/hunt-jobs?goal=${encodeURIComponent(result.career || result.predicted_career || '')}`}>
                 Check matching jobs <span aria-hidden="true">↗</span>
               </a>
+
+              {(result.career || result.predicted_career) && (
+                <div className="platform-links">
+                  <span>Or open directly on:</span>
+                  {Object.entries(PLATFORMS).map(([id, name]) => (
+                    <a key={id} href={platformUrl(id, result.career || result.predicted_career)} target="_blank" rel="noreferrer">
+                      {name} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -304,9 +327,15 @@ function HuntJobs() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [searched, setSearched] = useState(false)
+  const [platform, setPlatform] = useState('linkedin')
 
-  async function handleSearch(event) {
+  function handleRedirect(event) {
     event.preventDefault()
+    if (!careerGoal.trim()) return
+    window.location.assign(platformUrl(platform, careerGoal, location))
+  }
+
+  async function handleSearch() {
     if (!careerGoal.trim() || !location.trim()) return
 
     setLoading(true)
@@ -336,7 +365,7 @@ function HuntJobs() {
         <p>Search for internships and entry-level opportunities related to your career goal.</p>
       </div>
 
-      <form className="job-search-panel" onSubmit={handleSearch}>
+      <form className="job-search-panel" onSubmit={handleRedirect}>
         <div className="job-search-controls">
           <label className="job-search-field" htmlFor="career-goal">
             What career are you looking for?
@@ -355,13 +384,23 @@ function HuntJobs() {
               value={location}
               onChange={(event) => setLocation(event.target.value)}
               placeholder="Example: Bhubaneswar"
-              required
             />
           </label>
-          <button className="button button-dark" disabled={loading}>
-            {loading ? 'Searching...' : 'Find opportunities'} <span>↗</span>
+          <label className="job-search-field" htmlFor="job-platform">
+            Platform
+            <select id="job-platform" value={platform} onChange={(event) => setPlatform(event.target.value)}>
+              {Object.entries(PLATFORMS).map(([id, name]) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <button className="button button-dark">
+            Search on {PLATFORMS[platform]} <span>↗</span>
           </button>
         </div>
+        <button type="button" className="search-here" onClick={handleSearch} disabled={loading || !careerGoal.trim() || !location.trim()}>
+          {loading ? 'Searching...' : 'Or show results here (needs location)'}
+        </button>
       </form>
 
       <div className="jobs-section">

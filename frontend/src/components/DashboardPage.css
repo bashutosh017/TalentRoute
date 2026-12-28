@@ -687,3 +687,34 @@
     animation: none;
   }
 }
+
+.job-search-controls select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfe3da;
+  border-radius: 4px;
+  background: #fffefa;
+  color: var(--ink);
+  font: inherit;
+}
+
+.search-here {
+  margin-top: 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.search-here:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.platform-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}

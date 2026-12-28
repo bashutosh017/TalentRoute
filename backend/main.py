@@ -28,6 +28,7 @@ try:
     from .api.career import router as career_router
     from .api.job import router as jobs_router
     from .api.jobs_search import router as jobs_search_router
+    from .api.redirect import router as redirect_router
     from .db.init_db import init_db
     from .service.career_prediction import load_career_prediction_service
 except ImportError:
@@ -41,6 +42,7 @@ except ImportError:
     from backend.api.career import router as career_router
     from backend.api.job import router as jobs_router
     from backend.api.jobs_search import router as jobs_search_router
+    from backend.api.redirect import router as redirect_router
     from backend.db.init_db import init_db
     from backend.service.career_prediction import load_career_prediction_service
 
@@ -61,6 +63,7 @@ app.include_router(jobs_router)
 app.include_router(jobs_search_router)
 app.include_router(auth_router)
 app.include_router(career_router)
+app.include_router(redirect_router)
 
 
 class HealthResponse(BaseModel):
